@@ -2,6 +2,11 @@
 
 Plataforma web oficial do projeto de extensão **ProgramADAs — Caminhos Femininos na Tecnologia**, vinculada ao **Departamento de Computação (DECOM)**, ao curso de **Sistemas de Informação** e ao programa **Meninas Digitais (SBC)**.
 
+
+
+![Uploading ProgramADAs.gif…]()
+
+
 ## Arquitetura
 
 - **Banco de Dados:** PostgreSQL 16 (volume persistente `programadas_pgdata`, schema idempotente em `database/init.sql`)
