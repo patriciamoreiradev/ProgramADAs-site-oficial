@@ -1,0 +1,2 @@
+-- ProgramADAs — Placeholder para inicialização do PostgreSQL 16.
+-- O schema completo e o seed inicial serão adicionados na branch feat/database-schema (Issue #2).
