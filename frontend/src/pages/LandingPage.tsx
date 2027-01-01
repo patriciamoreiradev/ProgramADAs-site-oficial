@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { assetUrl, formatDateBR } from "../lib/assets";
+import { DEMO_CMS, DEMO_EVENTS, DEMO_MEMBERS, DEMO_POSTS, DEMO_STATS } from "../lib/demoData";
 import type { CmsSection, EventItem, MemberPublic, PostItem, PublicStats } from "../types";
 import { AnimatedCounter } from "../components/AnimatedCounter";
 import { Footer } from "../components/Footer";
@@ -52,14 +53,34 @@ export function LandingPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [members, setMembers] = useState<MemberPublic[]>([]);
   const [loading, setLoading] = useState(true);
-  const [apiError, setApiError] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
 
   const [postFilter, setPostFilter] = useState<"todos" | "artigo" | "destaque" | "post">("todos");
   const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
 
   useEffect(() => {
     let active = true;
+    const applyDemo = () => {
+      if (!active) return;
+      const map: Record<string, CmsSection> = {};
+      for (const section of DEMO_CMS) {
+        map[section.section_key] = section;
+      }
+      setCms(map);
+      setStats(DEMO_STATS);
+      setPosts(DEMO_POSTS);
+      setEvents(DEMO_EVENTS);
+      setMembers(DEMO_MEMBERS);
+      setPreviewMode(true);
+    };
+
     async function load() {
+      if (import.meta.env.VITE_PREVIEW_MODE === "true") {
+        applyDemo();
+        if (active) setLoading(false);
+        return;
+      }
+
       try {
         const [cmsRows, statsData, postRows, eventRows, memberRows] = await Promise.all([
           api.getCms(),
@@ -78,9 +99,9 @@ export function LandingPage() {
         setPosts(postRows);
         setEvents(eventRows);
         setMembers(memberRows);
-        setApiError(false);
+        setPreviewMode(false);
       } catch {
-        if (active) setApiError(true);
+        applyDemo();
       } finally {
         if (active) setLoading(false);
       }
@@ -133,9 +154,10 @@ export function LandingPage() {
     <div id="inicio" className="min-h-screen bg-white">
       <Navbar />
 
-      {apiError && (
-        <div className="bg-brand-plum px-4 py-2 text-center text-xs font-medium text-white">
-          Não foi possível conectar à API no momento. Verifique se o back-end FastAPI está em execução.
+      {previewMode && (
+        <div className="border-b border-brand-gold/30 bg-brand-plum-deep px-4 py-2 text-center text-xs font-medium text-white/90">
+          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-brand-gold" />
+          Modo preview visual ativo (dados demonstrativos) — conecte à API FastAPI + PostgreSQL para dados em tempo real.
         </div>
       )}
 

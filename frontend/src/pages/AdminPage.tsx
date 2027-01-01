@@ -44,6 +44,7 @@ export function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
+  const isPreviewMode = import.meta.env.VITE_PREVIEW_MODE === "true";
 
   const [tab, setTab] = useState<TabKey>("members");
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -438,6 +439,11 @@ export function AdminPage() {
           </div>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            {isPreviewMode && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
+                <strong>Modo preview estático (GitHub Pages):</strong> o login JWT e a edição do banco requerem o back-end FastAPI + PostgreSQL em execução (via Docker Compose local ou VM do DECOM).
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-brand-plum">
                 E-mail
