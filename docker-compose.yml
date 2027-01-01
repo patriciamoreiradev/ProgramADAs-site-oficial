@@ -1,0 +1,88 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: programadas_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-programadas}
+      POSTGRES_USER: ${POSTGRES_USER:-programadas_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_env}
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - programadas_pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - programadas_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: programadas_backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      TZ: ${TZ:-America/Sao_Paulo}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://programadas_user:changeme_in_env@db:5432/programadas}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-changeme_jwt_secret_in_env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://programadas.decom.ufvjm.edu.br,http://localhost:8080}
+      ADMIN_1_NAME: ${ADMIN_1_NAME:-}
+      ADMIN_1_EMAIL: ${ADMIN_1_EMAIL:-}
+      ADMIN_1_PASSWORD: ${ADMIN_1_PASSWORD:-}
+      ADMIN_2_NAME: ${ADMIN_2_NAME:-}
+      ADMIN_2_EMAIL: ${ADMIN_2_EMAIL:-}
+      ADMIN_2_PASSWORD: ${ADMIN_2_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - programadas_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    container_name: programadas_frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - programadas_net
+
+volumes:
+  programadas_pgdata:
+    name: programadas_pgdata
+
+networks:
+  programadas_net:
+    name: programadas_net
+    driver: bridge
