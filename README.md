@@ -3,7 +3,8 @@
 Plataforma web oficial do projeto de extensão **ProgramADAs — Caminhos Femininos na Tecnologia**, vinculada ao **Departamento de Computação (DECOM)**, ao curso de **Sistemas de Informação** e ao programa **Meninas Digitais (SBC)**.
 
 
-<img width="800" height="389" alt="ProgramADAs" src="https://github.com/user-attachments/assets/7212e5dc-3bf9-41fe-9365-c47bf3284311" />
+
+   <img width="800" height="389" alt="ProgramADAs" src="https://github.com/user-attachments/assets/7212e5dc-3bf9-41fe-9365-c47bf3284311" />
 
 
 ## Arquitetura
